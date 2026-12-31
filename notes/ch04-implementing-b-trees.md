@@ -2,4 +2,30 @@
 
 Source: Alex Petrov, *Database Internals*. Imported from [DBMS in Notion](https://app.notion.com/p/DBMS-3fdad2d40a40801ea9dbf0d70b4a6768) on 2026-12-30.
 
-*This section is empty in Notion.*
+Note, page/node can be used interchangeably. Each node in the B-Tree is a page and the values correspond to files.
+
+## Page header
+
+- page headers store key metadata about the page itself. This usually contains versioning information, offsets, # of cells, etc.
+- magic numbers
+  - these are sanity checks containing information about the page being accessed. They kind of act like checksums and can be compared against expected values to determine something. For example, determining if we are looking at a page, or the version of the page.
+- sibling links
+  - pointers between child nodes so that we don’t have to travel back to the parent to get to the sibling
+  - merges become tricky, make sure the sibling pointers get reassigned correctly
+- rightmost pointers can be stored in the header as well, they just point to the values greater than the last key present in the node. Act as that upper bound
+  - this is where the +1s come from in key calculations
+
+![Rightmost pointer diagram](assets/figure-09.png)
+
+- Node High Key: a high key establishes an actual upper bound for the values and doesn’t use $+\infty$ to bound values greater than the last key
+
+![Node high key diagram](assets/figure-10.png)
+
+## Overflow pages
+
+- instead of letting variable sized data take up the entirety of a node’s storage even if we haven’t hit the item limit, we can establish maximum’s for each item’s data
+- When the size limit is reached, we can assign an overflow page and dump the rest of the data there
+- what does high fanout imply?:
+  - this means that there are a greater number of children for every node in the tree
+  - more children —> less disk page reads to get to the data we need.
+    - more children means we have a shallower tree
