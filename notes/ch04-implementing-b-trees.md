@@ -2,7 +2,7 @@
 
 Source: Alex Petrov, *Database Internals*. Imported from [DBMS in Notion](https://app.notion.com/p/DBMS-3fdad2d40a40801ea9dbf0d70b4a6768) on 2026-12-30.
 
-Last synced from Notion on 2026-12-31.
+Last synced from Notion on 2027-01-01.
 
 Note, page/node can be used interchangeably. Each node in the B-Tree is a page and the values correspond to files.
 
@@ -38,3 +38,17 @@ Note, page/node can be used interchangeably. Each node in the B-Tree is a page a
   - positive number indicates position in array and confirms existence
   - negative number tells us it wasn’t present and gives us the insertion point, aka the index of the first element greater than the given key
     - if you take the absolute value of the negative result, it is the place where you can insert the new key to preserve sorted order
+- because only the offsets preserve the sorted order (elements are stored in insertion order), we check the middle offset pointer and compare the key value it’s associated with to determine which half of the array is eliminated
+
+## Breadcrumbs
+
+breadcrumbs: we keep track of the nodes visited while traversing the B-Tree to reach the leaf node for insertion or deletion.
+
+- most commonly kept in a stack, it makes it easy to follow merges and splits if they propagate all the way up to the root
+
+## Load balancing per level
+
+load balancing per level is a technique used to minimize actual splits and merges across multiple levels in the B-Tree
+
+- instead of letting a node get completely full, we can distribute some of the elements to sibling nodes. This minimizes the number of multi-level splits and merges that need to occur and therefore disk accesses
+- B\*-Trees share elements between sibling nodes until both are full and then we can split or merge
